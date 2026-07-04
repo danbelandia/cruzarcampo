@@ -3,8 +3,9 @@ namespace CruzarCampo.Models;
 /// <summary>
 /// Tablero 12x12. Encapsula la matriz de casillas, su inicialización
 /// en "Tierra" y la regeneración aleatoria delegada en el helper.
+/// Implementa el contrato <see cref="I_Tablero"/>.
 /// </summary>
-public class Tablero
+public class Tablero : I_Tablero
 {
     public const int Tamanio = 12;
     public const int UltimaFila = Tamanio - 1; // 11

@@ -11,7 +11,7 @@ namespace CruzarCampo.Forms;
 /// </summary>
 public class FormPrincipal : Form
 {
-    private const int CeldaPx = 48;
+    private const int CeldaPx = Libreria.CeldaPx;
 
     private readonly MotorJuego _motor;
     private readonly RandomMapGenerator _generador;
@@ -31,14 +31,14 @@ public class FormPrincipal : Form
 
     private readonly Panel _panelEstado = new() { Dock = DockStyle.Right, Width = 260, Padding = new Padding(12) };
     private readonly ProgressBar _energiaNorte = new() { Minimum = 0, Maximum = 100, Value = 100, Dock = DockStyle.Top, Height = 22 };
-    private readonly Label _lblEnergiaNorte = new() { Dock = DockStyle.Top, Height = 24, Text = "Energía Norte: 100%", Font = new Font("Segoe UI", 9, FontStyle.Bold) };
-    private readonly PictureBox _avatarNorteBox = new() { Dock = DockStyle.Top, Height = 80, SizeMode = PictureBoxSizeMode.CenterImage, BackColor = Color.WhiteSmoke };
-    private readonly Label _lblNombreNorte = new() { Dock = DockStyle.Top, Height = 24, Text = "Norte", Font = new Font("Segoe UI", 11, FontStyle.Bold), TextAlign = ContentAlignment.MiddleCenter };
+    private readonly Label _lblEnergiaNorte = new() { Dock = DockStyle.Top, Height = 24, Text = Libreria.EtiquetaEnergia(Libreria.EtiquetaNorte, 100), Font = new Font("Segoe UI", 9, FontStyle.Bold) };
+    private readonly PictureBox _avatarNorteBox = new() { Dock = DockStyle.Top, Height = Libreria.AvatarBoxPx, SizeMode = PictureBoxSizeMode.CenterImage, BackColor = Color.WhiteSmoke };
+    private readonly Label _lblNombreNorte = new() { Dock = DockStyle.Top, Height = 24, Text = Libreria.EtiquetaNorte, Font = new Font("Segoe UI", 11, FontStyle.Bold), TextAlign = ContentAlignment.MiddleCenter };
 
     private readonly ProgressBar _energiaSur = new() { Minimum = 0, Maximum = 100, Value = 100, Dock = DockStyle.Top, Height = 22 };
-    private readonly Label _lblEnergiaSur = new() { Dock = DockStyle.Top, Height = 24, Text = "Energía Sur: 100%", Font = new Font("Segoe UI", 9, FontStyle.Bold) };
-    private readonly PictureBox _avatarSurBox = new() { Dock = DockStyle.Top, Height = 80, SizeMode = PictureBoxSizeMode.CenterImage, BackColor = Color.WhiteSmoke };
-    private readonly Label _lblNombreSur = new() { Dock = DockStyle.Top, Height = 24, Text = "Sur", Font = new Font("Segoe UI", 11, FontStyle.Bold), TextAlign = ContentAlignment.MiddleCenter };
+    private readonly Label _lblEnergiaSur = new() { Dock = DockStyle.Top, Height = 24, Text = Libreria.EtiquetaEnergia(Libreria.EtiquetaSur, 100), Font = new Font("Segoe UI", 9, FontStyle.Bold) };
+    private readonly PictureBox _avatarSurBox = new() { Dock = DockStyle.Top, Height = Libreria.AvatarBoxPx, SizeMode = PictureBoxSizeMode.CenterImage, BackColor = Color.WhiteSmoke };
+    private readonly Label _lblNombreSur = new() { Dock = DockStyle.Top, Height = 24, Text = Libreria.EtiquetaSur, Font = new Font("Segoe UI", 11, FontStyle.Bold), TextAlign = ContentAlignment.MiddleCenter };
 
     private readonly Label _lblTurno = new() { Dock = DockStyle.Top, Height = 32, Text = "Turno: —", Font = new Font("Segoe UI", 12, FontStyle.Bold), ForeColor = Color.DarkSlateBlue, TextAlign = ContentAlignment.MiddleCenter };
     private readonly Label _lblInstrucciones = new() { Dock = DockStyle.Fill, Text = "Presione Iniciar para comenzar.", Font = new Font("Segoe UI", 9), ForeColor = Color.DimGray, TextAlign = ContentAlignment.TopLeft };
@@ -50,7 +50,7 @@ public class FormPrincipal : Form
 
     public FormPrincipal()
     {
-        Text = "Cruzar Campo";
+        Text = Libreria.TituloVentanaPrincipal;
         StartPosition = FormStartPosition.CenterScreen;
         ClientSize = new Size(Tablero.Tamanio * CeldaPx + 260, Tablero.Tamanio * CeldaPx);
         FormBorderStyle = FormBorderStyle.FixedSingle;
@@ -212,8 +212,8 @@ public class FormPrincipal : Form
         var resultado = _motor.IntentarPosicionInicial(objetivo, (f, c));
         if (resultado != ValidadorMovimiento.Resultado.Ok)
         {
-            MessageBox.Show(this, $"No se puede colocar {objetivo.Nombre} aquí: {resultado}",
-                "Posición inválida", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            MessageBox.Show(this, Libreria.MensajePosicionInvalida(objetivo.Nombre, resultado.ToString()),
+                Libreria.TituloDialogoPosicionInvalida, MessageBoxButtons.OK, MessageBoxIcon.Warning);
             return;
         }
 
@@ -232,7 +232,7 @@ public class FormPrincipal : Form
         var resultado = _motor.IntentarMovimiento((f, c));
         if (resultado != ValidadorMovimiento.Resultado.Ok)
         {
-            _lblInstrucciones.Text = $"Movimiento inválido: {resultado}";
+            _lblInstrucciones.Text = Libreria.MensajeMovimientoInvalido(resultado.ToString());
         }
     }
 
@@ -338,12 +338,12 @@ public class FormPrincipal : Form
         if (lado == LadoJugador.Norte)
         {
             _energiaNorte.Value = energia;
-            _lblEnergiaNorte.Text = $"Energía Norte: {energia}%";
+            _lblEnergiaNorte.Text = Libreria.EtiquetaEnergia(Libreria.EtiquetaNorte, energia);
         }
         else
         {
             _energiaSur.Value = energia;
-            _lblEnergiaSur.Text = $"Energía Sur: {energia}%";
+            _lblEnergiaSur.Text = Libreria.EtiquetaEnergia(Libreria.EtiquetaSur, energia);
         }
     }
 
@@ -351,11 +351,12 @@ public class FormPrincipal : Form
     {
         string texto = _motor.Estado switch
         {
-            EstadoPartida.Inicial => "Turno: —",
-            EstadoPartida.ColocandoInicial => "Turno: Colocando posición inicial",
-            EstadoPartida.Finalizada => "Turno: —",
-            EstadoPartida.EnJuego => $"Turno: {(_motor.TurnoActual == LadoJugador.Norte ? "Norte" : "Sur")}",
-            _ => "Turno: —"
+            EstadoPartida.Inicial => Libreria.EtiquetaTurno(string.Empty),
+            EstadoPartida.ColocandoInicial => Libreria.EtiquetaTurno(Libreria.EtiquetaTurnoColocando),
+            EstadoPartida.Finalizada => Libreria.EtiquetaTurno(string.Empty),
+            EstadoPartida.EnJuego => Libreria.EtiquetaTurno(
+                _motor.TurnoActual == LadoJugador.Norte ? Libreria.EtiquetaNorte : Libreria.EtiquetaSur),
+            _ => Libreria.EtiquetaTurno(string.Empty)
         };
         _lblTurno.Text = texto;
         RefrescarTableroCompleto();
@@ -378,12 +379,14 @@ public class FormPrincipal : Form
 
         RefrescarTableroCompleto();
 
-        string motivo = porAborto ? " (partida abortada — gana el más cercano)" : "";
         string nombreAvatar = string.IsNullOrEmpty(ganador.AvatarKey)
             ? ganador.Nombre
             : CatalogoAvatares.ObtenerPorIndice(CatalogoAvatares.IndiceDe(ganador.AvatarKey)).Nombre;
-        MessageBox.Show(this, $"¡¡Gana {nombreAvatar}!!{motivo}",
-            "Fin de partida", MessageBoxButtons.OK, MessageBoxIcon.Information);
+        string mensaje = porAborto
+            ? Libreria.MensajeVictoriaPorAborto(nombreAvatar)
+            : Libreria.MensajeVictoria(nombreAvatar);
+        MessageBox.Show(this, mensaje,
+            Libreria.TituloDialogoFinPartida, MessageBoxButtons.OK, MessageBoxIcon.Information);
     }
 
     private static Bitmap GenerarBitmapAvatar(string avatarKey, int size)
